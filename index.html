@@ -58,7 +58,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 13, 18, 0.94);
+      background: rgba(11, 13, 18, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
@@ -224,7 +224,7 @@
       border-color: var(--accent-2);
     }
 
-    /* Pitch & Lineup */
+    /* Lineup Pitch */
     .pitch {
       position: relative;
       background:
@@ -233,7 +233,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 16px;
       padding: 14px 8px;
-      min-height: 430px;
+      min-height: 410px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -266,7 +266,6 @@
       padding: 6px 4px;
       text-align: center;
       cursor: pointer;
-      position: relative;
     }
 
     .slot.selected {
@@ -287,13 +286,8 @@
       padding: 0 3px;
     }
 
-    .slot-pos {
-      color: var(--muted);
-    }
-
-    .slot-ovr {
-      color: #fbbf24;
-    }
+    .slot-pos { color: var(--muted); }
+    .slot-ovr { color: #fbbf24; }
 
     .slot-name {
       font-size: 10px;
@@ -310,6 +304,74 @@
       align-items: center;
       gap: 4px;
       margin-top: 2px;
+    }
+
+    /* Bot Match Canvas & Rotate Controls */
+    .match-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .score-big {
+      font-size: 20px;
+      color: #fbbf24;
+      letter-spacing: 2px;
+    }
+
+    .match-canvas {
+      width: 100%;
+      height: 290px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #0d2b1d;
+      display: block;
+    }
+
+    .pad-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rot-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 4px;
+    }
+
+    .pad-btn {
+      background: var(--card-2);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pad-btn:active, .pad-btn.on {
+      background: var(--accent);
+      border-color: var(--accent-2);
+    }
+
+    .act-pad {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Player Cards */
@@ -390,16 +452,8 @@
       text-align: center;
     }
 
-    .stat-k {
-      font-size: 9px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .stat-v {
-      font-size: 12px;
-      font-weight: 800;
-    }
+    .stat-k { font-size: 9px; color: var(--muted); font-weight: 700; }
+    .stat-v { font-size: 12px; font-weight: 800; }
 
     .p-foot {
       display: flex;
@@ -420,7 +474,7 @@
     .var-up { color: #22c55e; font-size: 10px; }
     .var-dn { color: #f87171; font-size: 10px; }
 
-    /* Comparison Table */
+    /* Comparison */
     .cmp-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -428,9 +482,7 @@
     }
 
     @media (max-width: 640px) {
-      .cmp-grid {
-        grid-template-columns: 1fr;
-      }
+      .cmp-grid { grid-template-columns: 1fr; }
     }
 
     .cmp-col {
@@ -458,9 +510,8 @@
       color: #4ade80;
     }
 
-    /* Match Log */
     .log-box {
-      max-height: 210px;
+      max-height: 150px;
       overflow-y: auto;
       background: var(--card-2);
       border-radius: 10px;
@@ -543,17 +594,58 @@
       </div>
     </div>
     <div class="header-stats">
-      <div class="pill ovr" title="Team OVR">OVR <span id="topTeamOvr">70</span></div>
-      <div class="pill tok" title="Market Tokens">🪙 <span id="topTokens">500</span></div>
+      <div class="pill ovr">OVR <span id="topTeamOvr">70</span></div>
+      <div class="pill tok">🪙 <span id="topTokens">600</span></div>
     </div>
   </header>
 
-  <!-- TAB 1: MY TEAM -->
+  <!-- TAB 1: BOT MATCH & SQUAD -->
   <section id="tab-team" class="section active">
+    <!-- Bot VS Match with Rotate Control -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Bot VS Match (Rotate Control)</span>
+        <span class="muted" id="matchClockText">Ready • 00:00</span>
+      </div>
+
+      <div class="match-hud">
+        <div id="hudMyTeam">MY XI</div>
+        <div class="score-big"><span id="scoreMy">0</span> - <span id="scoreBot">0</span></div>
+        <div id="hudBotTeam">BOT XI</div>
+      </div>
+
+      <canvas id="matchCanvas" class="match-canvas" width="760" height="340"></canvas>
+
+      <div class="pad-wrap">
+        <div class="rot-pad" aria-label="Rotate Direction Pad">
+          <div></div>
+          <button class="pad-btn" data-dir="up">▲</button>
+          <div></div>
+          <button class="pad-btn" data-dir="left">◀</button>
+          <button class="pad-btn" data-dir="rot" title="Rotate Angle">↻</button>
+          <button class="pad-btn" data-dir="right">▶</button>
+          <div></div>
+          <button class="pad-btn" data-dir="down">▼</button>
+          <div></div>
+        </div>
+
+        <div class="act-pad">
+          <button class="btn green" id="startMatchBtn">▶ Start Bot Match</button>
+          <button class="btn primary" id="shootBtn">⚽ Shoot / Pass</button>
+          <button class="btn" id="sprintBtn">⚡ Dash</button>
+        </div>
+      </div>
+
+      <div class="log-box" id="matchFeed" style="margin-top:10px;">
+        Start a Bot VS match and use Rotate / Direction controls + Shoot/Dash to score and earn Market Tokens.
+      </div>
+    </div>
+
+    <!-- 2026 Starting XI & Tactics -->
     <div class="panel">
       <div class="panel-title">
         <span>2026 Starting XI & Tactics</span>
-        <span class="muted" id="chemText">Chem: +0</span>
+        <span class="muted" id="chemText">Home Chem: +0</span>
       </div>
       <div class="row" style="margin-bottom:10px;">
         <select id="formationSelect" aria-label="Formation">
@@ -639,7 +731,7 @@
         <button class="btn sm" id="clearCompareBtn">Clear All</button>
       </div>
       <div class="muted" style="margin-bottom:8px;">
-        Add up to 3 players from Market or Club using <b>Compare</b>. Highest stat in each row lights up in <b>Green</b>.
+        Compare up to 3 players side by side. Highest stat in each row lights up in <b>Green</b>.
       </div>
       <div class="row">
         <input type="text" id="cmpQuickSearch" placeholder="Quick add player by name..." style="flex:1;min-width:180px;" />
@@ -649,16 +741,28 @@
     <div class="cmp-grid" id="compareGrid"></div>
   </section>
 
-  <!-- TAB 4: EARN TOKENS & PROFILE -->
+  <!-- TAB 4: GAME SETTINGS & PROFILE -->
   <section id="tab-profile" class="section">
     <div class="panel">
-      <div class="panel-title"><span>Earn Market Tokens</span></div>
-      <div class="row">
-        <button class="btn green" id="simMatchBtn">⚽ Sim Quick Match (+45 to +130 🪙)</button>
-        <button class="btn primary" id="dailyClaimBtn">🎁 Daily Token Bonus (+120 🪙)</button>
+      <div class="panel-title"><span>FC-Style Game Settings</span></div>
+      <div class="row" style="margin-bottom:10px;">
+        <label class="muted">Bot Difficulty:
+          <select id="setDifficulty">
+            <option value="AMATEUR">Amateur (Bot 68 OVR)</option>
+            <option value="SEMIPRO">Semi-Pro (Bot 78 OVR)</option>
+            <option value="WORLDCLASS">World Class (Bot 88 OVR)</option>
+          </select>
+        </label>
+        <label class="muted">Match Length:
+          <select id="setDuration">
+            <option value="45">45s Quick Match</option>
+            <option value="75">75s Standard Match</option>
+          </select>
+        </label>
       </div>
-      <div class="log-box" id="matchLog" style="margin-top:10px;">
-        Play a quick match or claim daily bonus to earn tokens and upgrade your 2026 Starter XI.
+      <div class="row">
+        <button class="btn primary sm" id="dailyClaimBtn">🎁 Daily Token Bonus (+120 🪙)</button>
+        <button class="btn sm" id="resetProgressBtn">↺ Reset Save</button>
       </div>
     </div>
 
@@ -680,42 +784,21 @@
 <div class="toast" id="toast"></div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="team">🏟️<span>My Team</span></button>
+  <button class="nav-btn active" data-tab="team">⚽<span>Match & XI</span></button>
   <button class="nav-btn" data-tab="market">🛒<span>Market</span></button>
   <button class="nav-btn" data-tab="compare">⚖️<span>Compare (3)</span></button>
-  <button class="nav-btn" data-tab="profile">👤<span>Club & Coins</span></button>
+  <button class="nav-btn" data-tab="profile">⚙️<span>Settings</span></button>
 </nav>
 
 <script>
 (function () {
-  const STORAGE_KEY = "fc_squad_market_2026_v1";
+  const STORAGE_KEY = "fc_squad_market_2026_v2";
 
   const FORMATIONS = {
-    "4-3-3": [
-      ["LW", "ST", "RW"],
-      ["CM", "CDM", "CM"],
-      ["LB", "CB", "CB", "RB"],
-      ["GK"]
-    ],
-    "4-4-2": [
-      ["ST", "ST"],
-      ["LM", "CM", "CM", "RM"],
-      ["LB", "CB", "CB", "RB"],
-      ["GK"]
-    ],
-    "4-2-3-1": [
-      ["ST"],
-      ["LAM", "CAM", "RAM"],
-      ["CDM", "CDM"],
-      ["LB", "CB", "CB", "RB"],
-      ["GK"]
-    ],
-    "3-4-3": [
-      ["LW", "ST", "RW"],
-      ["LM", "CM", "CM", "RM"],
-      ["CB", "CB", "CB"],
-      ["GK"]
-    ]
+    "4-3-3": [["LW", "ST", "RW"], ["CM", "CDM", "CM"], ["LB", "CB", "CB", "RB"], ["GK"]],
+    "4-4-2": [["ST", "ST"], ["LM", "CM", "CM", "RM"], ["LB", "CB", "CB", "RB"], ["GK"]],
+    "4-2-3-1": [["ST"], ["LAM", "CAM", "RAM"], ["CDM", "CDM"], ["LB", "CB", "CB", "RB"], ["GK"]],
+    "3-4-3": [["LW", "ST", "RW"], ["LM", "CM", "CM", "RM"], ["CB", "CB", "CB"], ["GK"]]
   };
 
   const HOME_TEAMS = [
@@ -739,7 +822,6 @@
     { id: "MIL", type: "Club", name: "AC Milan", primary: "#dc2626", secondary: "#111827" }
   ];
 
-  // Curated Current (2026) & Past/Classic Stars
   const CURATED_PLAYERS = [
     ["K. Mbappe", "FWD", "ST", "France", "Real Madrid", "CURRENT", 93],
     ["E. Haaland", "FWD", "ST", "Norway", "Manchester City", "CURRENT", 92],
@@ -797,15 +879,9 @@
 
   function calcStats(ovr, group, seed) {
     const r = (i) => Math.min(99, Math.max(45, Math.round(ovr - 8 + seededRandom(seed + i * 17) * 18)));
-    if (group === "GK") {
-      return { pac: r(1) - 10, sho: r(2) - 20, pas: r(3), dri: r(4) - 10, def: r(5) + 4, phy: r(6) + 2 };
-    }
-    if (group === "FWD") {
-      return { pac: r(1) + 4, sho: r(2) + 5, pas: r(3) - 3, dri: r(4) + 4, def: r(5) - 22, phy: r(6) };
-    }
-    if (group === "DEF") {
-      return { pac: r(1), sho: r(2) - 16, pas: r(3), dri: r(4) - 4, def: r(5) + 6, phy: r(6) + 5 };
-    }
+    if (group === "GK") return { pac: r(1) - 10, sho: r(2) - 20, pas: r(3), dri: r(4) - 10, def: r(5) + 4, phy: r(6) + 2 };
+    if (group === "FWD") return { pac: r(1) + 4, sho: r(2) + 5, pas: r(3) - 3, dri: r(4) + 4, def: r(5) - 22, phy: r(6) };
+    if (group === "DEF") return { pac: r(1), sho: r(2) - 16, pas: r(3), dri: r(4) - 4, def: r(5) + 6, phy: r(6) + 5 };
     return { pac: r(1), sho: r(2), pas: r(3) + 5, dri: r(4) + 4, def: r(5) - 4, phy: r(6) - 2 };
   }
 
@@ -813,19 +889,12 @@
     return Math.max(40, Math.round(Math.pow(Math.max(55, ovr - 45), 2.05) * 1.4));
   }
 
-  // Generate 5,120 players (30 curated + 5,090 generated across Current & Past)
   const PLAYERS = [];
   CURATED_PLAYERS.forEach((p, idx) => {
     const [name, group, pos, nation, club, era, ovr] = p;
     PLAYERS.push({
       id: "P" + (idx + 1),
-      name,
-      group,
-      pos,
-      nation,
-      club,
-      era,
-      ovr,
+      name, group, pos, nation, club, era, ovr,
       basePrice: basePriceFromOvr(ovr),
       seed: idx + 101,
       stats: calcStats(ovr, group, idx + 101)
@@ -847,13 +916,7 @@
     const ovr = Math.min(94, Math.max(62, Math.round(64 + seededRandom(seed + 29) * 28)));
     PLAYERS.push({
       id: "P" + (i + 1),
-      name,
-      group,
-      pos,
-      nation,
-      club,
-      era,
-      ovr,
+      name, group, pos, nation, club, era, ovr,
       basePrice: basePriceFromOvr(ovr),
       seed,
       stats: calcStats(ovr, group, seed)
@@ -863,26 +926,19 @@
   const PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
   const TEAM_MAP = Object.fromEntries(HOME_TEAMS.map(t => [t.id, t]));
 
-  // Starter 2026 Best XI with low OVR (66-71)
-  const STARTER_XI_IDS = [
-    "P3", "P1", "P2",
-    "P11", "P6", "P5",
-    "P17", "P15", "P16", "P14",
-    "P19"
-  ];
-
+  const STARTER_XI_IDS = ["P3", "P1", "P2", "P11", "P6", "P5", "P17", "P15", "P16", "P14", "P19"];
   const STARTER_BENCH_IDS = ["P4", "P7", "P8", "P9", "P10", "P12", "P13", "P18"];
 
   function createDefaultState() {
     const multipliers = {};
-    PLAYERS.forEach(p => {
-      multipliers[p.id] = 1;
-    });
+    PLAYERS.forEach(p => { multipliers[p.id] = 1; });
     return {
       managerName: "FLASH",
       homeTeamId: "RMA",
       tokens: 600,
       lastDailyDay: "",
+      difficulty: "AMATEUR",
+      duration: 45,
       formation: "4-3-3",
       xiIds: [...STARTER_XI_IDS],
       ownedIds: [...STARTER_XI_IDS, ...STARTER_BENCH_IDS],
@@ -890,7 +946,7 @@
       compareIds: ["P1", "P2", "P20"],
       priceMult: multipliers,
       priceDelta: {},
-      matchLog: ["Welcome to FC Squad & Market 2026! Your 2026 Best XI starts with low OVR — upgrade via Market."]
+      matchFeed: ["2026 Starter Best XI loaded (low OVR). Start Bot VS Match and use Rotate controls to score!"]
     };
   }
 
@@ -921,6 +977,24 @@
   const MARKET_PAGE_SIZE = 24;
   let savedOnlyFilter = false;
 
+  // Bot VS Match Engine State
+  const canvas = document.getElementById("matchCanvas");
+  const ctx = canvas.getContext("2d");
+  const heldDirs = { up: false, down: false, left: false, right: false };
+  let sprintBoost = false;
+
+  const matchState = {
+    running: false,
+    timeLeft: state.duration,
+    myScore: 0,
+    botScore: 0,
+    aimAngle: 0, // rotated by Rotate button or movement
+    user: { x: 240, y: 170, vx: 0, vy: 0 },
+    bot: { x: 540, y: 170, vx: 0, vy: 0 },
+    ball: { x: 380, y: 170, vx: 0, vy: 0, owner: "user" },
+    lastTouch: "user"
+  };
+
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
@@ -939,8 +1013,8 @@
   }
 
   function shiftMarketPrices() {
-    PLAYERS.forEach((p, idx) => {
-      const delta = (Math.random() - 0.48) * 0.24; // -11.5% to +12.5%
+    PLAYERS.forEach(p => {
+      const delta = (Math.random() - 0.48) * 0.24;
       const cur = state.priceMult[p.id] || 1;
       const next = Math.min(1.65, Math.max(0.65, Number((cur * (1 + delta)).toFixed(2))));
       state.priceDelta[p.id] = Number(((next - cur) * 100).toFixed(0));
@@ -948,10 +1022,9 @@
     });
     saveState();
     renderMarket();
-    showToast("Market prices updated!");
+    showToast("Market prices shifted!");
   }
 
-  // Face SVG (distinct hair/skin/expression per player)
   function faceSvg(player, size = 40) {
     const s = player.seed;
     const skins = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"];
@@ -971,7 +1044,6 @@
     `;
   }
 
-  // Club & Nation Mini Emblem SVG
   function emblemSvg(label, primary = "#e11d48", secondary = "#ffffff", size = 16) {
     const code = (label || "FC").slice(0, 2).toUpperCase();
     return `
@@ -985,19 +1057,14 @@
   function getFormationSlots() {
     const rows = FORMATIONS[state.formation] || FORMATIONS["4-3-3"];
     const flat = [];
-    rows.forEach((r, rIdx) => {
-      r.forEach((pos, cIdx) => {
-        flat.push({ pos, rIdx, cIdx, slotIdx: flat.length });
-      });
-    });
+    rows.forEach((r, rIdx) => r.forEach((pos, cIdx) => flat.push({ pos, rIdx, cIdx, slotIdx: flat.length })));
     return flat;
   }
 
   function effectiveSlotOvr(player, slotPos) {
     if (!player) return 60;
     if (player.pos === slotPos) return player.ovr;
-    if (player.group === "GK" && slotPos !== "GK") return Math.max(45, player.ovr - 25);
-    if (player.group !== "GK" && slotPos === "GK") return Math.max(45, player.ovr - 25);
+    if ((player.group === "GK") !== (slotPos === "GK")) return Math.max(45, player.ovr - 25);
     const sameGroup =
       (player.group === "FWD" && ["ST", "LW", "RW"].includes(slotPos)) ||
       (player.group === "MID" && ["CM", "CAM", "CDM", "LM", "RM"].includes(slotPos)) ||
@@ -1010,19 +1077,21 @@
     const home = TEAM_MAP[state.homeTeamId] || HOME_TEAMS[0];
     let totalEff = 0;
     let chemLinks = 0;
-
-    const xiPlayers = state.xiIds.map((id, idx) => {
+    state.xiIds.forEach((id, idx) => {
       const p = PLAYER_MAP[id] || PLAYERS[idx];
       const pos = slots[idx] ? slots[idx].pos : p.pos;
-      const eff = effectiveSlotOvr(p, pos);
-      totalEff += eff;
+      totalEff += effectiveSlotOvr(p, pos);
       if (p.club === home.name || p.nation === home.name) chemLinks++;
-      return { player: p, pos, eff };
     });
-
     const chemBonus = Math.min(5, Math.floor(chemLinks / 2));
     const teamOvr = Math.round(totalEff / 11) + chemBonus;
-    return { xiPlayers, chemBonus, teamOvr, home };
+    return { teamOvr, chemBonus, home };
+  }
+
+  function getBotOvr() {
+    if (state.difficulty === "WORLDCLASS") return 88;
+    if (state.difficulty === "SEMIPRO") return 78;
+    return 68;
   }
 
   function renderHeader() {
@@ -1033,6 +1102,8 @@
     document.getElementById("topTeamOvr").textContent = teamOvr;
     document.getElementById("topTokens").textContent = state.tokens;
     document.getElementById("chemText").textContent = `Home Chem: +${chemBonus}`;
+    document.getElementById("hudMyTeam").textContent = `${home.name} (${teamOvr})`;
+    document.getElementById("hudBotTeam").textContent = `BOT XI (${getBotOvr()})`;
   }
 
   function renderTeam() {
@@ -1062,9 +1133,7 @@
             <span class="slot-pos">${slotPos}</span>
             <span class="slot-ovr">${eff}</span>
           </div>
-          <div class="slot-badges">
-            ${faceSvg(p, 28)}
-          </div>
+          <div class="slot-badges">${faceSvg(p, 28)}</div>
           <div class="slot-name">${p.name}</div>
           <div class="slot-badges">
             ${emblemSvg(p.nation, "#334155", "#f8fafc", 11)}
@@ -1077,7 +1146,6 @@
       pitch.appendChild(rowEl);
     });
 
-    // Bench players (owned but not in XI)
     const xiSet = new Set(state.xiIds);
     const q = document.getElementById("benchSearch").value.trim().toLowerCase();
     const bench = state.ownedIds
@@ -1089,11 +1157,6 @@
     document.getElementById("benchCount").textContent = bench.length;
     const benchGrid = document.getElementById("benchGrid");
     benchGrid.innerHTML = "";
-
-    if (!bench.length) {
-      benchGrid.innerHTML = `<div class="muted">No bench players matching filter. Buy more from Market!</div>`;
-      return;
-    }
 
     bench.forEach(p => {
       const card = document.createElement("div");
@@ -1128,26 +1191,31 @@
       `;
       card.querySelector("[data-put-xi]").addEventListener("click", () => {
         if (selectedSlotIndex !== null) {
-          swapBenchIntoSlot(p.id, selectedSlotIndex);
+          state.xiIds[selectedSlotIndex] = p.id;
           selectedSlotIndex = null;
         } else {
-          // Replace lowest effective OVR player in XI
           const slots = getFormationSlots();
           let worstIdx = 0;
           let worstScore = 999;
           state.xiIds.forEach((id, i) => {
-            const curP = PLAYER_MAP[id];
-            const eff = effectiveSlotOvr(curP, slots[i].pos);
-            if (eff < worstScore) {
-              worstScore = eff;
-              worstIdx = i;
-            }
+            const eff = effectiveSlotOvr(PLAYER_MAP[id], slots[i].pos);
+            if (eff < worstScore) { worstScore = eff; worstIdx = i; }
           });
-          swapBenchIntoSlot(p.id, worstIdx);
+          state.xiIds[worstIdx] = p.id;
         }
+        saveState();
+        renderTeam();
+        showToast("Starting XI updated!");
       });
       card.querySelector("[data-cmp]").addEventListener("click", () => addToCompare(p.id));
-      card.querySelector("[data-sell]").addEventListener("click", () => sellBenchPlayer(p.id, sellVal));
+      card.querySelector("[data-sell]").addEventListener("click", () => {
+        if (state.ownedIds.length <= 12) return showToast("Keep at least 12 players!");
+        state.ownedIds = state.ownedIds.filter(x => x !== p.id);
+        state.tokens += sellVal;
+        saveState();
+        renderTeam();
+        showToast(`Sold for +${sellVal} tokens`);
+      });
       benchGrid.appendChild(card);
     });
   }
@@ -1155,7 +1223,7 @@
   function handleSlotClick(sIdx) {
     if (selectedSlotIndex === null) {
       selectedSlotIndex = sIdx;
-      showToast("Selected XI slot — tap another slot or bench player to swap");
+      showToast("Slot selected — tap another slot or bench player");
       renderTeam();
       return;
     }
@@ -1170,14 +1238,7 @@
     selectedSlotIndex = null;
     saveState();
     renderTeam();
-    showToast("Players swapped!");
-  }
-
-  function swapBenchIntoSlot(benchId, slotIdx) {
-    state.xiIds[slotIdx] = benchId;
-    saveState();
-    renderTeam();
-    showToast("Updated Starting XI!");
+    showToast("Swapped XI positions!");
   }
 
   function autoBuildSquad() {
@@ -1186,51 +1247,244 @@
     const used = new Set();
     const nextXi = new Array(slots.length).fill(null);
 
-    // First pass: exact position match with highest OVR
     slots.forEach((slot, idx) => {
-      const candidates = ownedPool
-        .filter(p => !used.has(p.id) && p.pos === slot.pos)
-        .sort((a, b) => b.ovr - a.ovr);
-      if (candidates[0]) {
-        nextXi[idx] = candidates[0].id;
-        used.add(candidates[0].id);
-      }
+      const c = ownedPool.filter(p => !used.has(p.id) && p.pos === slot.pos).sort((a, b) => b.ovr - a.ovr)[0];
+      if (c) { nextXi[idx] = c.id; used.add(c.id); }
     });
-
-    // Second pass: best remaining effective OVR
     slots.forEach((slot, idx) => {
       if (nextXi[idx]) return;
-      const candidates = ownedPool
-        .filter(p => !used.has(p.id))
-        .sort((a, b) => effectiveSlotOvr(b, slot.pos) - effectiveSlotOvr(a, slot.pos));
-      if (candidates[0]) {
-        nextXi[idx] = candidates[0].id;
-        used.add(candidates[0].id);
-      }
+      const c = ownedPool.filter(p => !used.has(p.id)).sort((a, b) => effectiveSlotOvr(b, slot.pos) - effectiveSlotOvr(a, slot.pos))[0];
+      if (c) { nextXi[idx] = c.id; used.add(c.id); }
     });
-
     if (nextXi.every(Boolean)) {
       state.xiIds = nextXi;
       selectedSlotIndex = null;
       saveState();
       renderTeam();
-      showToast("Auto Build completed!");
+      showToast("Auto Build complete!");
     }
   }
 
-  function sellBenchPlayer(id, val) {
-    if (state.ownedIds.length <= 12) {
-      showToast("Keep at least 12 players in your club!");
+  // Bot VS Match Simulation Loop
+  function resetPositions() {
+    matchState.user.x = 220;
+    matchState.user.y = 170;
+    matchState.bot.x = 540;
+    matchState.bot.y = 170;
+    matchState.ball.x = 380;
+    matchState.ball.y = 170;
+    matchState.ball.vx = 0;
+    matchState.ball.vy = 0;
+    matchState.ball.owner = "user";
+  }
+
+  function appendFeed(msg) {
+    state.matchFeed.push(msg);
+    if (state.matchFeed.length > 25) state.matchFeed.shift();
+    document.getElementById("matchFeed").innerHTML = state.matchFeed.slice().reverse().map(m => `<div>• ${m}</div>`).join("");
+  }
+
+  function startBotMatch() {
+    matchState.running = true;
+    matchState.timeLeft = Number(state.duration) || 45;
+    matchState.myScore = 0;
+    matchState.botScore = 0;
+    document.getElementById("scoreMy").textContent = "0";
+    document.getElementById("scoreBot").textContent = "0";
+    resetPositions();
+    appendFeed(`Kick-off vs Bot (${state.difficulty})! Use Rotate / Move + Shoot.`);
+    showToast("Bot Match started!");
+  }
+
+  function shootAction() {
+    if (!matchState.running) {
+      showToast("Press Start Bot Match first!");
       return;
     }
-    state.ownedIds = state.ownedIds.filter(x => x !== id);
-    state.tokens += val;
-    saveState();
-    renderTeam();
-    showToast(`Sold for +${val} tokens!`);
+    const dist = Math.hypot(matchState.ball.x - matchState.user.x, matchState.ball.y - matchState.user.y);
+    if (dist < 42 || matchState.ball.owner === "user") {
+      matchState.ball.owner = null;
+      const speed = 9.5;
+      matchState.ball.vx = Math.cos(matchState.aimAngle) * speed;
+      matchState.ball.vy = Math.sin(matchState.aimAngle) * speed;
+      matchState.lastTouch = "user";
+      showToast("Shot/Pass released!");
+    } else {
+      showToast("Move closer to the ball to shoot!");
+    }
   }
 
-  // Market Rendering
+  function drawPitchAndEntities() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Field lines
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 16, canvas.width - 40, canvas.height - 32);
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, 16);
+    ctx.lineTo(canvas.width / 2, canvas.height - 16);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 46, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Goals (Left = Bot attacks, Right = User attacks)
+    ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+    ctx.fillRect(8, 128, 12, 84);
+    ctx.fillRect(canvas.width - 20, 128, 12, 84);
+
+    // User Player + Rotate Aim Line
+    const u = matchState.user;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(u.x, u.y);
+    ctx.lineTo(u.x + Math.cos(matchState.aimAngle) * 34, u.y + Math.sin(matchState.aimAngle) * 34);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath();
+    ctx.arc(u.x, u.y, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("YOU", u.x, u.y + 3);
+
+    // Bot Player
+    const b = matchState.bot;
+    ctx.fillStyle = "#2563eb";
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("BOT", b.x, b.y + 3);
+
+    // Ball
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(matchState.ball.x, matchState.ball.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function stepMatch(dt) {
+    if (!matchState.running) {
+      drawPitchAndEntities();
+      return;
+    }
+
+    matchState.timeLeft = Math.max(0, matchState.timeLeft - dt);
+    const sec = Math.ceil(matchState.timeLeft);
+    document.getElementById("matchClockText").textContent = `LIVE • ${sec}s`;
+
+    const { teamOvr } = computeTeamSummary();
+    const botOvr = getBotOvr();
+    const uSpeed = (2.6 + (teamOvr - 65) * 0.04) * (sprintBoost ? 1.45 : 1);
+    const bSpeed = 2.1 + (botOvr - 65) * 0.045;
+
+    let dx = 0, dy = 0;
+    if (heldDirs.up) dy -= 1;
+    if (heldDirs.down) dy += 1;
+    if (heldDirs.left) dx -= 1;
+    if (heldDirs.right) dx += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      dx /= len; dy /= len;
+      matchState.aimAngle = Math.atan2(dy, dx);
+      matchState.user.x = Math.min(canvas.width - 28, Math.max(28, matchState.user.x + dx * uSpeed));
+      matchState.user.y = Math.min(canvas.height - 24, Math.max(24, matchState.user.y + dy * uSpeed));
+    }
+
+    // Bot AI movement toward ball
+    const bdx = matchState.ball.x - matchState.bot.x;
+    const bdy = matchState.ball.y - matchState.bot.y;
+    const bdist = Math.hypot(bdx, bdy) || 1;
+    matchState.bot.x = Math.min(canvas.width - 28, Math.max(28, matchState.bot.x + (bdx / bdist) * bSpeed));
+    matchState.bot.y = Math.min(canvas.height - 24, Math.max(24, matchState.bot.y + (bdy / bdist) * bSpeed));
+
+    // Ball possession & physics
+    const ball = matchState.ball;
+    if (Math.hypot(ball.x - matchState.user.x, ball.y - matchState.user.y) < 18) {
+      ball.owner = "user";
+      matchState.lastTouch = "user";
+    } else if (Math.hypot(ball.x - matchState.bot.x, ball.y - matchState.bot.y) < 18 && ball.owner !== "user") {
+      // Bot kicks toward left goal with slight accuracy based on botOvr
+      const targetY = 170 + (Math.random() - 0.5) * 90;
+      const ang = Math.atan2(targetY - ball.y, 14 - ball.x);
+      const kickSpd = 6.2 + (botOvr - 68) * 0.08;
+      ball.owner = null;
+      ball.vx = Math.cos(ang) * kickSpd;
+      ball.vy = Math.sin(ang) * kickSpd;
+      matchState.lastTouch = "bot";
+    }
+
+    if (ball.owner === "user") {
+      ball.x = matchState.user.x + Math.cos(matchState.aimAngle) * 16;
+      ball.y = matchState.user.y + Math.sin(matchState.aimAngle) * 16;
+    } else {
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      ball.vx *= 0.96;
+      ball.vy *= 0.96;
+      if (ball.y < 20 || ball.y > canvas.height - 20) ball.vy *= -0.8;
+    }
+
+    // Check Goal on Right (User scores)
+    if (ball.x > canvas.width - 24 && ball.y > 124 && ball.y < 216) {
+      matchState.myScore++;
+      document.getElementById("scoreMy").textContent = matchState.myScore;
+      appendFeed(`GOAL! Your team scored (${matchState.myScore} - ${matchState.botScore})`);
+      showToast("GOAL! You scored!");
+      resetPositions();
+    }
+
+    // Check Goal on Left (Bot scores)
+    if (ball.x < 24 && ball.y > 124 && ball.y < 216) {
+      matchState.botScore++;
+      document.getElementById("scoreBot").textContent = matchState.botScore;
+      appendFeed(`Bot scored (${matchState.myScore} - ${matchState.botScore})`);
+      resetPositions();
+    }
+
+    // Bounce off side walls
+    if (ball.x < 16 || ball.x > canvas.width - 16) {
+      ball.vx *= -0.75;
+      ball.x = Math.min(canvas.width - 18, Math.max(18, ball.x));
+    }
+
+    if (matchState.timeLeft <= 0) {
+      matchState.running = false;
+      document.getElementById("matchClockText").textContent = "Full Time";
+      let reward = 50;
+      let label = "Draw";
+      if (matchState.myScore > matchState.botScore) {
+        reward = 130;
+        label = "Win";
+      } else if (matchState.myScore < matchState.botScore) {
+        reward = 45;
+        label = "Loss";
+      }
+      state.tokens += reward;
+      saveState();
+      renderHeader();
+      appendFeed(`Full Time: ${label} (${matchState.myScore}-${matchState.botScore}) → +${reward} Market Tokens!`);
+      showToast(`Full Time ${label}! +${reward} tokens`);
+    }
+
+    drawPitchAndEntities();
+  }
+
+  let lastFrame = performance.now();
+  function gameLoop(now) {
+    const dt = Math.min(0.1, (now - lastFrame) / 1000);
+    lastFrame = now;
+    stepMatch(dt);
+    requestAnimationFrame(gameLoop);
+  }
+  requestAnimationFrame(gameLoop);
+
+  // Market & Compare & Settings
   function getFilteredMarketPlayers() {
     const q = document.getElementById("mktSearch").value.trim().toLowerCase();
     const pos = document.getElementById("mktPos").value;
@@ -1244,10 +1498,7 @@
       if (pos !== "ALL" && p.group !== pos) return false;
       if (era !== "ALL" && p.era !== era) return false;
       if (p.ovr < minOvr) return false;
-      if (q) {
-        const hay = `${p.name} ${p.pos} ${p.club} ${p.nation}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${p.name} ${p.pos} ${p.club} ${p.nation}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -1255,7 +1506,6 @@
     else if (sort === "price_asc") list.sort((a, b) => getPrice(a) - getPrice(b));
     else if (sort === "price_desc") list.sort((a, b) => getPrice(b) - getPrice(a));
     else if (sort === "name_asc") list.sort((a, b) => a.name.localeCompare(b.name));
-
     return list;
   }
 
@@ -1266,19 +1516,13 @@
     const totalPages = Math.max(1, Math.ceil(list.length / MARKET_PAGE_SIZE));
     if (marketPage > totalPages) marketPage = totalPages;
 
-    const start = (marketPage - 1) * MARKET_PAGE_SIZE;
-    const slice = list.slice(start, start + MARKET_PAGE_SIZE);
+    const slice = list.slice((marketPage - 1) * MARKET_PAGE_SIZE, marketPage * MARKET_PAGE_SIZE);
     const ownedSet = new Set(state.ownedIds);
     const savedSet = new Set(state.savedIds);
 
     document.getElementById("pageInfo").textContent = `Page ${marketPage}/${totalPages} (${list.length})`;
     const grid = document.getElementById("marketGrid");
     grid.innerHTML = "";
-
-    if (!slice.length) {
-      grid.innerHTML = `<div class="muted">No players match your filters.</div>`;
-      return;
-    }
 
     slice.forEach(p => {
       const price = getPrice(p);
@@ -1317,36 +1561,23 @@
           <div class="row" style="gap:5px;">
             <button class="btn sm" data-save="${p.id}">${isSaved ? "★" : "☆"}</button>
             <button class="btn sm" data-cmp="${p.id}">Compare</button>
-            ${
-              isOwned
-                ? `<span class="muted" style="font-weight:800;color:#4ade80;">In Club</span>`
-                : `<button class="btn primary sm" data-buy="${p.id}">Buy</button>`
-            }
+            ${isOwned
+              ? `<span class="muted" style="font-weight:800;color:#4ade80;">In Club</span>`
+              : `<button class="btn primary sm" data-buy="${p.id}">Buy</button>`}
           </div>
         </div>
       `;
-
       card.querySelector("[data-save]").addEventListener("click", () => {
-        if (savedSet.has(p.id)) {
-          state.savedIds = state.savedIds.filter(x => x !== p.id);
-          showToast("Removed bookmark");
-        } else {
-          state.savedIds.push(p.id);
-          showToast("Bookmarked player!");
-        }
+        if (savedSet.has(p.id)) state.savedIds = state.savedIds.filter(x => x !== p.id);
+        else state.savedIds.push(p.id);
         saveState();
         renderMarket();
       });
-
       card.querySelector("[data-cmp]").addEventListener("click", () => addToCompare(p.id));
-
       const buyBtn = card.querySelector("[data-buy]");
       if (buyBtn) {
         buyBtn.addEventListener("click", () => {
-          if (state.tokens < price) {
-            showToast("Not enough Market Tokens! Earn more in Club & Coins.");
-            return;
-          }
+          if (state.tokens < price) return showToast("Not enough Market Tokens!");
           state.tokens -= price;
           state.ownedIds.push(p.id);
           saveState();
@@ -1354,20 +1585,13 @@
           showToast(`Signed ${p.name}!`);
         });
       }
-
       grid.appendChild(card);
     });
   }
 
-  // 3-Player Comparison with Green Highlight on Highest Value
   function addToCompare(id) {
-    if (state.compareIds.includes(id)) {
-      switchTab("compare");
-      return;
-    }
-    if (state.compareIds.length >= 3) {
-      state.compareIds.shift();
-    }
+    if (state.compareIds.includes(id)) return switchTab("compare");
+    if (state.compareIds.length >= 3) state.compareIds.shift();
     state.compareIds.push(id);
     saveState();
     renderCompare();
@@ -1378,12 +1602,10 @@
     const cols = state.compareIds.map(id => PLAYER_MAP[id]).filter(Boolean);
     const grid = document.getElementById("compareGrid");
     grid.innerHTML = "";
-
     if (!cols.length) {
       grid.innerHTML = `<div class="muted">No players selected for comparison.</div>`;
       return;
     }
-
     const maxOf = (fn) => Math.max(...cols.map(fn));
     const maxOvr = maxOf(p => p.ovr);
     const maxPrice = maxOf(p => getPrice(p));
@@ -1399,9 +1621,7 @@
           ${faceSvg(p, 46)}
           <div class="p-meta">
             <div class="p-name">${p.name}</div>
-            <div class="p-sub">
-              <b>${p.pos}</b> • ${emblemSvg(p.club, "#991b1b", "#fef08a", 13)} ${p.club}
-            </div>
+            <div class="p-sub"><b>${p.pos}</b> • ${emblemSvg(p.club, "#991b1b", "#fef08a", 13)} ${p.club}</div>
           </div>
           <button class="btn sm" data-rem="${p.id}">✕</button>
         </div>
@@ -1422,11 +1642,11 @@
     });
   }
 
-  // Tokens & Profile
   function renderProfile() {
     renderHeader();
     document.getElementById("accNameInput").value = state.managerName || "";
-    document.getElementById("matchLog").innerHTML = state.matchLog.slice(-12).reverse().map(l => `<div>• ${l}</div>`).join("");
+    document.getElementById("setDifficulty").value = state.difficulty || "AMATEUR";
+    document.getElementById("setDuration").value = String(state.duration || 45);
 
     const home = TEAM_MAP[state.homeTeamId] || HOME_TEAMS[0];
     document.getElementById("homeTeamSelectedCard").innerHTML = `
@@ -1463,7 +1683,6 @@
     });
   }
 
-  // Tab Navigation
   function switchTab(tabName) {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1475,10 +1694,32 @@
     if (tabName === "profile") renderProfile();
   }
 
-  // Event Bindings
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  // Controls & Events
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+  document.querySelectorAll(".pad-btn[data-dir]").forEach(btn => {
+    const dir = btn.dataset.dir;
+    if (dir === "rot") {
+      btn.addEventListener("click", () => {
+        matchState.aimAngle += Math.PI / 4;
+        showToast("Rotated aim direction!");
+      });
+      return;
+    }
+    const down = () => { heldDirs[dir] = true; btn.classList.add("on"); };
+    const up = () => { heldDirs[dir] = false; btn.classList.remove("on"); };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
   });
+
+  document.getElementById("startMatchBtn").addEventListener("click", startBotMatch);
+  document.getElementById("shootBtn").addEventListener("click", shootAction);
+  const sprintBtn = document.getElementById("sprintBtn");
+  sprintBtn.addEventListener("pointerdown", () => { sprintBoost = true; });
+  sprintBtn.addEventListener("pointerup", () => { sprintBoost = false; });
+  sprintBtn.addEventListener("pointerleave", () => { sprintBoost = false; });
 
   document.getElementById("formationSelect").addEventListener("change", (e) => {
     state.formation = e.target.value;
@@ -1488,17 +1729,11 @@
   });
 
   document.getElementById("autoBuildBtn").addEventListener("click", autoBuildSquad);
-  document.getElementById("clearSwapBtn").addEventListener("click", () => {
-    selectedSlotIndex = null;
-    renderTeam();
-  });
+  document.getElementById("clearSwapBtn").addEventListener("click", () => { selectedSlotIndex = null; renderTeam(); });
   document.getElementById("benchSearch").addEventListener("input", renderTeam);
 
   ["mktSearch", "mktPos", "mktEra", "mktMinOvr", "mktSort"].forEach(id => {
-    document.getElementById(id).addEventListener("input", () => {
-      marketPage = 1;
-      renderMarket();
-    });
+    document.getElementById(id).addEventListener("input", () => { marketPage = 1; renderMarket(); });
   });
 
   document.getElementById("toggleSavedOnlyBtn").addEventListener("click", (e) => {
@@ -1508,76 +1743,54 @@
     renderMarket();
   });
 
-  document.getElementById("prevPageBtn").addEventListener("click", () => {
-    if (marketPage > 1) {
-      marketPage--;
-      renderMarket();
-    }
-  });
-
-  document.getElementById("nextPageBtn").addEventListener("click", () => {
-    marketPage++;
-    renderMarket();
-  });
-
+  document.getElementById("prevPageBtn").addEventListener("click", () => { if (marketPage > 1) { marketPage--; renderMarket(); } });
+  document.getElementById("nextPageBtn").addEventListener("click", () => { marketPage++; renderMarket(); });
   document.getElementById("refreshMarketBtn").addEventListener("click", shiftMarketPrices);
 
-  document.getElementById("clearCompareBtn").addEventListener("click", () => {
-    state.compareIds = [];
-    saveState();
-    renderCompare();
-  });
-
+  document.getElementById("clearCompareBtn").addEventListener("click", () => { state.compareIds = []; saveState(); renderCompare(); });
   document.getElementById("cmpQuickAddBtn").addEventListener("click", () => {
     const q = document.getElementById("cmpQuickSearch").value.trim().toLowerCase();
-    if (!q) return;
     const found = PLAYERS.find(p => p.name.toLowerCase().includes(q));
-    if (!found) {
-      showToast("Player not found");
-      return;
-    }
+    if (!found) return showToast("Player not found");
     addToCompare(found.id);
     document.getElementById("cmpQuickSearch").value = "";
   });
 
-  document.getElementById("simMatchBtn").addEventListener("click", () => {
-    const { teamOvr } = computeTeamSummary();
-    const oppOvr = Math.min(94, Math.max(64, teamOvr + Math.round((Math.random() - 0.45) * 10)));
-    const myGoals = Math.max(0, Math.round((teamOvr - oppOvr) / 8 + Math.random() * 3.2));
-    const oppGoals = Math.max(0, Math.round((oppOvr - teamOvr) / 8 + Math.random() * 2.8));
-    let reward = 50;
-    let outcome = "Draw";
-    if (myGoals > oppGoals) {
-      reward = 115;
-      outcome = "Win";
-    } else if (myGoals < oppGoals) {
-      reward = 45;
-      outcome = "Loss";
-    }
-    state.tokens += reward;
-    state.matchLog.push(`${outcome} (${myGoals}-${oppGoals}) vs ${oppOvr} OVR XI → +${reward} 🪙`);
+  document.getElementById("setDifficulty").addEventListener("change", (e) => {
+    state.difficulty = e.target.value;
     saveState();
-    renderProfile();
-    showToast(`${outcome}! Earned +${reward} tokens`);
+    renderHeader();
+    showToast(`Bot difficulty: ${state.difficulty}`);
+  });
+
+  document.getElementById("setDuration").addEventListener("change", (e) => {
+    state.duration = Number(e.target.value);
+    saveState();
+    showToast(`Match length: ${state.duration}s`);
   });
 
   document.getElementById("dailyClaimBtn").addEventListener("click", () => {
     const today = new Date().toISOString().slice(0, 10);
-    if (state.lastDailyDay === today) {
-      showToast("Daily bonus already claimed today!");
-      return;
-    }
+    if (state.lastDailyDay === today) return showToast("Already claimed today!");
     state.lastDailyDay = today;
     state.tokens += 120;
-    state.matchLog.push(`Daily Token Bonus claimed → +120 🪙`);
     saveState();
-    renderProfile();
+    renderHeader();
     showToast("Claimed +120 Daily Tokens!");
   });
 
+  document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = createDefaultState();
+    renderTeam();
+    renderMarket();
+    renderCompare();
+    renderProfile();
+    showToast("Save reset to default!");
+  });
+
   document.getElementById("saveAccBtn").addEventListener("click", () => {
-    const val = document.getElementById("accNameInput").value.trim();
-    state.managerName = val || "Manager";
+    state.managerName = document.getElementById("accNameInput").value.trim() || "Manager";
     saveState();
     renderHeader();
     showToast("Account name saved!");
@@ -1585,7 +1798,6 @@
 
   document.getElementById("homeSearchInput").addEventListener("input", renderProfile);
 
-  // Initial Render
   renderTeam();
   renderMarket();
   renderCompare();
@@ -1593,4 +1805,4 @@
 })();
 </script>
 </body>
-</html>
+                                                                                           </html>
