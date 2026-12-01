@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>FC Squad & Market 2026</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --card-2: #1b202c;
+      --text: #f7f8fa;
+      --muted: #9aa3b2;
+      --accent: #e11d48;
+      --accent-2: #ff3b5c;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.18);
+      --gold: #f59e0b;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+    }
+
+    input, select, button {
+      font-family: inherit;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), #9f1239);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .mgr-info {
+      min-width: 0;
+    }
+
+    .mgr-title {
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mgr-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill.ovr {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+
+    .pill.tok {
+      border-color: rgba(225, 29, 72, 0.45);
+      color: #ff6b85;
+    }
+
+    /* Main Containers */
+    .section {
+      padding: 14px;
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    .btn.green {
+      background: var(--green);
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    .btn.sm {
+      padding: 6px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-2);
+    }
+
+    /* Pitch & Lineup */
+    .pitch {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(180deg, #123524 0%, #0d261a 50%, #123524 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px 8px;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pitch-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .pitch-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .slot {
+      width: 78px;
+      background: rgba(15, 19, 28, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .slot.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .slot.oof {
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 0 3px;
+    }
+
+    .slot-pos {
+      color: var(--muted);
+    }
+
+    .slot-ovr {
+      color: #fbbf24;
+    }
+
+    .slot-name {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    /* Player Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .p-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .p-name {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .ovr-box {
+      text-align: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      min-width: 46px;
+    }
+
+    .ovr-num {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.1;
+    }
+
+    .ovr-lbl {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stats-mini {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      background: var(--card-2);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .stat-k {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-v {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .p-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .price-tag {
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .var-up { color: #22c55e; font-size: 10px; }
+    .var-dn { color: #f87171; font-size: 10px; }
+
+    /* Comparison Table */
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .cmp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cmp-col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .cmp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-top: 5px;
+      background: var(--card-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cmp-row.best {
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+    }
+
+    /* Match Log */
+    .log-box {
+      max-height: 210px;
+      overflow-y: auto;
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(225, 29, 72, 0.18);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">FC 26</div>
+      <div class="mgr-info">
+        <div class="mgr-title" id="topManagerName">Manager</div>
+        <div class="mgr-sub" id="topHomeTeam">Home Team</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="pill ovr" title="Team OVR">OVR <span id="topTeamOvr">70</span></div>
+      <div class="pill tok" title="Market Tokens">🪙 <span id="topTokens">500</span></div>
+    </div>
+  </header>
+
+  <!-- TAB 1: MY TEAM -->
+  <section id="tab-team" class="section active">
+    <div class="panel">
+      <div class="panel-title">
+        <span>2026 Starting XI & Tactics</span>
+        <span class="muted" id="chemText">Chem: +0</span>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="formationSelect" aria-label="Formation">
+          <option value="4-3-3">4-3-3 Attack</option>
+          <option value="4-4-2">4-4-2 Flat</option>
+          <option value="4-2-3-1">4-2-3-1 Wide</option>
+          <option value="3-4-3">3-4-3 Diamond</option>
+        </select>
+        <button class="btn green sm" id="autoBuildBtn">⚡ Auto Build</button>
+        <button class="btn sm" id="clearSwapBtn" style="display:none;">Cancel Swap</button>
+      </div>
+      <div class="pitch" id="pitchView">
+        <div class="pitch-line"></div>
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        Tap two XI players to swap positions, or tap an XI slot then tap a Club/Bench player to swap.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Club Bench & Reserves (<span id="benchCount">0</span>)</span>
+        <input type="text" id="benchSearch" placeholder="Filter bench..." style="width:140px;padding:6px 9px;font-size:12px;" />
+      </div>
+      <div class="grid" id="benchGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MARKET -->
+  <section id="tab-market" class="section">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Transfer Market (5,120 Players)</span>
+        <button class="btn sm" id="refreshMarketBtn">🔄 Shift Prices</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="mktSearch" placeholder="Search player, club, nation..." style="flex:1;min-width:170px;" />
+        <select id="mktPos">
+          <option value="ALL">All Pos</option>
+          <option value="FWD">FWD</option>
+          <option value="MID">MID</option>
+          <option value="DEF">DEF</option>
+          <option value="GK">GK</option>
+        </select>
+        <select id="mktEra">
+          <option value="ALL">Current & Past</option>
+          <option value="CURRENT">Current (2026)</option>
+          <option value="PAST">Past / Classic</option>
+        </select>
+      </div>
+      <div class="row">
+        <select id="mktMinOvr">
+          <option value="0">Min OVR: Any</option>
+          <option value="70">70+ OVR</option>
+          <option value="80">80+ OVR</option>
+          <option value="88">88+ OVR</option>
+          <option value="93">93+ OVR</option>
+        </select>
+        <select id="mktSort">
+          <option value="ovr_desc">OVR: High → Low</option>
+          <option value="price_asc">Price: Low → High</option>
+          <option value="price_desc">Price: High → Low</option>
+          <option value="name_asc">Name: A → Z</option>
+        </select>
+        <button class="btn sm" id="toggleSavedOnlyBtn">🔖 Bookmarks (<span id="savedCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="grid" id="marketGrid"></div>
+
+    <div class="row" style="justify-content:center;margin-top:14px;">
+      <button class="btn sm" id="prevPageBtn">◀ Prev</button>
+      <span class="pill" id="pageInfo">Page 1</span>
+      <button class="btn sm" id="nextPageBtn">Next ▶</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: COMPARE (UP TO 3 PLAYERS) -->
+  <section id="tab-compare" class="section">
+    <div class="panel">
+      <div class="panel-title">
+        <span>3-Player Head-to-Head Comparison</span>
+        <button class="btn sm" id="clearCompareBtn">Clear All</button>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">
+        Add up to 3 players from Market or Club using <b>Compare</b>. Highest stat in each row lights up in <b>Green</b>.
+      </div>
+      <div class="row">
+        <input type="text" id="cmpQuickSearch" placeholder="Quick add player by name..." style="flex:1;min-width:180px;" />
+        <button class="btn primary sm" id="cmpQuickAddBtn">+ Add</button>
+      </div>
+    </div>
+    <div class="cmp-grid" id="compareGrid"></div>
+  </section>
+
+  <!-- TAB 4: EARN TOKENS & PROFILE -->
+  <section id="tab-profile" class="section">
+    <div class="panel">
+      <div class="panel-title"><span>Earn Market Tokens</span></div>
+      <div class="row">
+        <button class="btn green" id="simMatchBtn">⚽ Sim Quick Match (+45 to +130 🪙)</button>
+        <button class="btn primary" id="dailyClaimBtn">🎁 Daily Token Bonus (+120 🪙)</button>
+      </div>
+      <div class="log-box" id="matchLog" style="margin-top:10px;">
+        Play a quick match or claim daily bonus to earn tokens and upgrade your 2026 Starter XI.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Account & Home Team (Search Club / Nation)</span></div>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="accNameInput" placeholder="Account / Manager Name" style="flex:1;min-width:180px;" />
+        <button class="btn primary sm" id="saveAccBtn">Save Name</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="homeSearchInput" placeholder="Search Country or Club (e.g. Argentina, Real Madrid)..." style="flex:1;" />
+      </div>
+      <div id="homeTeamSelectedCard" class="panel" style="background:var(--card-2);margin-bottom:8px;"></div>
+      <div class="grid" id="homeTeamList" style="max-height:240px;overflow-y:auto;"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="team">🏟️<span>My Team</span></button>
+  <button class="nav-btn" data-tab="market">🛒<span>Market</span></button>
+  <button class="nav-btn" data-tab="compare">⚖️<span>Compare (3)</span></button>
+  <button class="nav-btn" data-tab="profile">👤<span>Club & Coins</span></button>
+</nav>
+
+<script>
+(function () {
+  const STORAGE_KEY = "fc_squad_market_2026_v1";
+
+  const FORMATIONS = {
+    "4-3-3": [
+      ["LW", "ST", "RW"],
+      ["CM", "CDM", "CM"],
+      ["LB", "CB", "CB", "RB"],
+      ["GK"]
+    ],
+    "4-4-2": [
+      ["ST", "ST"],
+      ["LM", "CM", "CM", "RM"],
+      ["LB", "CB", "CB", "RB"],
+      ["GK"]
+    ],
+    "4-2-3-1": [
+      ["ST"],
+      ["LAM", "CAM", "RAM"],
+      ["CDM", "CDM"],
+      ["LB", "CB", "CB", "RB"],
+      ["GK"]
+    ],
+    "3-4-3": [
+      ["LW", "ST", "RW"],
+      ["LM", "CM", "CM", "RM"],
+      ["CB", "CB", "CB"],
+      ["GK"]
+    ]
+  };
+
+  const HOME_TEAMS = [
+    { id: "ARG", type: "Nation", name: "Argentina", primary: "#75aadb", secondary: "#ffffff" },
+    { id: "POR", type: "Nation", name: "Portugal", primary: "#046a38", secondary: "#da291c" },
+    { id: "FRA", type: "Nation", name: "France", primary: "#1d4ed8", secondary: "#ffffff" },
+    { id: "ESP", type: "Nation", name: "Spain", primary: "#dc2626", secondary: "#facc15" },
+    { id: "BRA", type: "Nation", name: "Brazil", primary: "#facc15", secondary: "#16a34a" },
+    { id: "ENG", type: "Nation", name: "England", primary: "#f8fafc", secondary: "#dc2626" },
+    { id: "GER", type: "Nation", name: "Germany", primary: "#e5e7eb", secondary: "#111827" },
+    { id: "NOR", type: "Nation", name: "Norway", primary: "#b91c1c", secondary: "#1d4ed8" },
+    { id: "RMA", type: "Club", name: "Real Madrid", primary: "#f8fafc", secondary: "#eab308" },
+    { id: "BAR", type: "Club", name: "FC Barcelona", primary: "#7f1d1d", secondary: "#1e3a8a" },
+    { id: "MCI", type: "Club", name: "Manchester City", primary: "#60a5fa", secondary: "#1e3a8a" },
+    { id: "ARS", type: "Club", name: "Arsenal", primary: "#dc2626", secondary: "#ffffff" },
+    { id: "LIV", type: "Club", name: "Liverpool", primary: "#b91c1c", secondary: "#f8fafc" },
+    { id: "PSG", type: "Club", name: "Paris SG", primary: "#1e3a8a", secondary: "#dc2626" },
+    { id: "BAY", type: "Club", name: "Bayern Munich", primary: "#dc2626", secondary: "#ffffff" },
+    { id: "INT", type: "Club", name: "Inter Milan", primary: "#1d4ed8", secondary: "#111827" },
+    { id: "JUV", type: "Club", name: "Juventus", primary: "#f8fafc", secondary: "#111827" },
+    { id: "MIL", type: "Club", name: "AC Milan", primary: "#dc2626", secondary: "#111827" }
+  ];
+
+  // Curated Current (2026) & Past/Classic Stars
+  const CURATED_PLAYERS = [
+    ["K. Mbappe", "FWD", "ST", "France", "Real Madrid", "CURRENT", 93],
+    ["E. Haaland", "FWD", "ST", "Norway", "Manchester City", "CURRENT", 92],
+    ["L. Yamal", "FWD", "RW", "Spain", "FC Barcelona", "CURRENT", 91],
+    ["Vini Jr", "FWD", "LW", "Brazil", "Real Madrid", "CURRENT", 91],
+    ["J. Bellingham", "MID", "CAM", "England", "Real Madrid", "CURRENT", 91],
+    ["Rodri", "MID", "CDM", "Spain", "Manchester City", "CURRENT", 92],
+    ["M. Salah", "FWD", "RW", "England", "Liverpool", "CURRENT", 90],
+    ["F. Wirtz", "MID", "CAM", "Germany", "Bayern Munich", "CURRENT", 89],
+    ["J. Musiala", "MID", "CAM", "Germany", "Bayern Munich", "CURRENT", 89],
+    ["Pedri", "MID", "CM", "Spain", "FC Barcelona", "CURRENT", 89],
+    ["Vitinha", "MID", "CM", "Portugal", "Paris SG", "CURRENT", 88],
+    ["B. Saka", "FWD", "RW", "England", "Arsenal", "CURRENT", 89],
+    ["H. Kane", "FWD", "ST", "England", "Bayern Munich", "CURRENT", 90],
+    ["A. Hakimi", "DEF", "RB", "France", "Paris SG", "CURRENT", 88],
+    ["W. Saliba", "DEF", "CB", "France", "Arsenal", "CURRENT", 89],
+    ["Gabriel M.", "DEF", "CB", "Brazil", "Arsenal", "CURRENT", 88],
+    ["N. Mendes", "DEF", "LB", "Portugal", "Paris SG", "CURRENT", 87],
+    ["T. Courtois", "GK", "GK", "Spain", "Real Madrid", "CURRENT", 90],
+    ["G. Donnarumma", "GK", "GK", "France", "Paris SG", "CURRENT", 88],
+    ["C. Ronaldo", "FWD", "ST", "Portugal", "Real Madrid", "PAST", 95],
+    ["L. Messi", "FWD", "RW", "Argentina", "FC Barcelona", "PAST", 95],
+    ["Z. Zidane", "MID", "CAM", "France", "Real Madrid", "PAST", 94],
+    ["Ronaldinho", "FWD", "LW", "Brazil", "FC Barcelona", "PAST", 93],
+    ["R9 Ronaldo", "FWD", "ST", "Brazil", "Inter Milan", "PAST", 94],
+    ["P. Maldini", "DEF", "LB", "Italy", "AC Milan", "PAST", 94],
+    ["T. Henry", "FWD", "ST", "France", "Arsenal", "PAST", 93],
+    ["K. De Bruyne", "MID", "CM", "England", "Manchester City", "CURRENT", 90],
+    ["L. Modric", "MID", "CM", "Spain", "Real Madrid", "PAST", 91],
+    ["S. Ramos", "DEF", "CB", "Spain", "Real Madrid", "PAST", 91],
+    ["G. Buffon", "GK", "GK", "Italy", "Juventus", "PAST", 93]
+  ];
+
+  const FIRST_NAMES = ["L.", "M.", "R.", "D.", "A.", "J.", "S.", "T.", "N.", "K.", "E.", "V.", "H.", "F.", "C.", "G.", "P.", "B.", "O.", "Y."];
+  const LAST_NAMES = [
+    "Silva", "Costa", "Fernandes", "Alvarez", "Martinez", "Garcia", "Lopez", "Santos",
+    "Muller", "Schmidt", "Rossi", "Conti", "Dubois", "Laurent", "Bauer", "Keller",
+    "Vargas", "Mendoza", "Reyes", "Torres", "Gomez", "Navarro", "Pereira", "Carvalho",
+    "Lindqvist", "Berg", "Kowalski", "Novak", "Popescu", "Ivanov", "Sato", "Kim",
+    "Okafor", "Mensah", "Diallo", "Traore", "Kone", "Amrabat", "Ziyech", "Hakim"
+  ];
+  const NATIONS = ["Argentina", "Portugal", "France", "Spain", "Brazil", "England", "Germany", "Norway", "Italy"];
+  const CLUBS = ["Real Madrid", "FC Barcelona", "Manchester City", "Arsenal", "Liverpool", "Paris SG", "Bayern Munich", "Inter Milan", "Juventus", "AC Milan"];
+  const POS_BY_GROUP = {
+    FWD: ["ST", "LW", "RW"],
+    MID: ["CM", "CAM", "CDM", "LM", "RM"],
+    DEF: ["CB", "LB", "RB"],
+    GK: ["GK"]
+  };
+
+  function seededRandom(seed) {
+    let x = Math.sin(seed * 9999.91) * 10000;
+    return x - Math.floor(x);
+  }
+
+  function calcStats(ovr, group, seed) {
+    const r = (i) => Math.min(99, Math.max(45, Math.round(ovr - 8 + seededRandom(seed + i * 17) * 18)));
+    if (group === "GK") {
+      return { pac: r(1) - 10, sho: r(2) - 20, pas: r(3), dri: r(4) - 10, def: r(5) + 4, phy: r(6) + 2 };
+    }
+    if (group === "FWD") {
+      return { pac: r(1) + 4, sho: r(2) + 5, pas: r(3) - 3, dri: r(4) + 4, def: r(5) - 22, phy: r(6) };
+    }
+    if (group === "DEF") {
+      return { pac: r(1), sho: r(2) - 16, pas: r(3), dri: r(4) - 4, def: r(5) + 6, phy: r(6) + 5 };
+    }
+    return { pac: r(1), sho: r(2), pas: r(3) + 5, dri: r(4) + 4, def: r(5) - 4, phy: r(6) - 2 };
+  }
+
+  function basePriceFromOvr(ovr) {
+    return Math.max(40, Math.round(Math.pow(Math.max(55, ovr - 45), 2.05) * 1.4));
+  }
+
+  // Generate 5,120 players (30 curated + 5,090 generated across Current & Past)
+  const PLAYERS = [];
+  CURATED_PLAYERS.forEach((p, idx) => {
+    const [name, group, pos, nation, club, era, ovr] = p;
+    PLAYERS.push({
+      id: "P" + (idx + 1),
+      name,
+      group,
+      pos,
+      nation,
+      club,
+      era,
+      ovr,
+      basePrice: basePriceFromOvr(ovr),
+      seed: idx + 101,
+      stats: calcStats(ovr, group, idx + 101)
+    });
+  });
+
+  const GROUPS = ["FWD", "MID", "DEF", "GK"];
+  for (let i = PLAYERS.length; i < 5120; i++) {
+    const seed = i + 500;
+    const group = GROUPS[i % 4];
+    const subList = POS_BY_GROUP[group];
+    const pos = subList[Math.floor(seededRandom(seed + 3) * subList.length)];
+    const era = seededRandom(seed + 7) < 0.62 ? "CURRENT" : "PAST";
+    const nation = NATIONS[Math.floor(seededRandom(seed + 11) * NATIONS.length)];
+    const club = CLUBS[Math.floor(seededRandom(seed + 13) * CLUBS.length)];
+    const fn = FIRST_NAMES[Math.floor(seededRandom(seed + 19) * FIRST_NAMES.length)];
+    const ln = LAST_NAMES[Math.floor(seededRandom(seed + 23) * LAST_NAMES.length)];
+    const name = `${fn} ${ln} #${i + 1}`;
+    const ovr = Math.min(94, Math.max(62, Math.round(64 + seededRandom(seed + 29) * 28)));
+    PLAYERS.push({
+      id: "P" + (i + 1),
+      name,
+      group,
+      pos,
+      nation,
+      club,
+      era,
+      ovr,
+      basePrice: basePriceFromOvr(ovr),
+      seed,
+      stats: calcStats(ovr, group, seed)
+    });
+  }
+
+  const PLAYER_MAP = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+  const TEAM_MAP = Object.fromEntries(HOME_TEAMS.map(t => [t.id, t]));
+
+  // Starter 2026 Best XI with low OVR (66-71)
+  const STARTER_XI_IDS = [
+    "P3", "P1", "P2",
+    "P11", "P6", "P5",
+    "P17", "P15", "P16", "P14",
+    "P19"
+  ];
+
+  const STARTER_BENCH_IDS = ["P4", "P7", "P8", "P9", "P10", "P12", "P13", "P18"];
+
+  function createDefaultState() {
+    const multipliers = {};
+    PLAYERS.forEach(p => {
+      multipliers[p.id] = 1;
+    });
+    return {
+      managerName: "FLASH",
+      homeTeamId: "RMA",
+      tokens: 600,
+      lastDailyDay: "",
+      formation: "4-3-3",
+      xiIds: [...STARTER_XI_IDS],
+      ownedIds: [...STARTER_XI_IDS, ...STARTER_BENCH_IDS],
+      savedIds: ["P20", "P21", "P2"],
+      compareIds: ["P1", "P2", "P20"],
+      priceMult: multipliers,
+      priceDelta: {},
+      matchLog: ["Welcome to FC Squad & Market 2026! Your 2026 Best XI starts with low OVR — upgrade via Market."]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      return {
+        ...def,
+        ...parsed,
+        xiIds: Array.isArray(parsed.xiIds) && parsed.xiIds.length === 11 ? parsed.xiIds : def.xiIds,
+        ownedIds: Array.isArray(parsed.ownedIds) && parsed.ownedIds.length >= 11 ? parsed.ownedIds : def.ownedIds,
+        savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : def.savedIds,
+        compareIds: Array.isArray(parsed.compareIds) ? parsed.compareIds.slice(0, 3) : def.compareIds,
+        priceMult: parsed.priceMult || def.priceMult,
+        priceDelta: parsed.priceDelta || {}
+      };
+    } catch {
+      return createDefaultState();
+    }
+  }
+
+  let state = loadState();
+  let selectedSlotIndex = null;
+  let marketPage = 1;
+  const MARKET_PAGE_SIZE = 24;
+  let savedOnlyFilter = false;
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function getPrice(player) {
+    const mult = state.priceMult[player.id] || 1;
+    return Math.max(25, Math.round(player.basePrice * mult));
+  }
+
+  function shiftMarketPrices() {
+    PLAYERS.forEach((p, idx) => {
+      const delta = (Math.random() - 0.48) * 0.24; // -11.5% to +12.5%
+      const cur = state.priceMult[p.id] || 1;
+      const next = Math.min(1.65, Math.max(0.65, Number((cur * (1 + delta)).toFixed(2))));
+      state.priceDelta[p.id] = Number(((next - cur) * 100).toFixed(0));
+      state.priceMult[p.id] = next;
+    });
+    saveState();
+    renderMarket();
+    showToast("Market prices updated!");
+  }
+
+  // Face SVG (distinct hair/skin/expression per player)
+  function faceSvg(player, size = 40) {
+    const s = player.seed;
+    const skins = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"];
+    const hairs = ["#111827", "#4b2c20", "#92400e", "#d97706", "#374151"];
+    const skin = skins[s % skins.length];
+    const hair = hairs[(s * 3) % hairs.length];
+    const smile = (s % 2 === 0) ? "M15 27 Q20 31 25 27" : "M16 28 L24 28";
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 40 40" style="border-radius:10px;background:#1f2937;flex-shrink:0;border:1px solid rgba(255,255,255,0.12);">
+        <circle cx="20" cy="21" r="10" fill="${skin}" />
+        <path d="M10 18 Q20 6 30 18 Q28 11 20 11 Q12 11 10 18 Z" fill="${hair}" />
+        <circle cx="16.5" cy="20.5" r="1.4" fill="#111827" />
+        <circle cx="23.5" cy="20.5" r="1.4" fill="#111827" />
+        <path d="${smile}" stroke="#111827" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        <path d="M9 38 Q20 32 31 38" fill="${player.era === "PAST" ? "#f59e0b" : "#e11d48"}" />
+      </svg>
+    `;
+  }
+
+  // Club & Nation Mini Emblem SVG
+  function emblemSvg(label, primary = "#e11d48", secondary = "#ffffff", size = 16) {
+    const code = (label || "FC").slice(0, 2).toUpperCase();
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:middle;flex-shrink:0;">
+        <path d="M12 2 L20 5 V12 C20 17.5 16.5 21 12 22 C7.5 21 4 17.5 4 12 V5 Z" fill="${primary}" stroke="${secondary}" stroke-width="1.8" />
+        <text x="12" y="15" text-anchor="middle" fill="${secondary}" font-size="7.5" font-weight="900" font-family="sans-serif">${code}</text>
+      </svg>
+    `;
+  }
+
+  function getFormationSlots() {
+    const rows = FORMATIONS[state.formation] || FORMATIONS["4-3-3"];
+    const flat = [];
+    rows.forEach((r, rIdx) => {
+      r.forEach((pos, cIdx) => {
+        flat.push({ pos, rIdx, cIdx, slotIdx: flat.length });
+      });
+    });
+    return flat;
+  }
+
+  function effectiveSlotOvr(player, slotPos) {
+    if (!player) return 60;
+    if (player.pos === slotPos) return player.ovr;
+    if (player.group === "GK" && slotPos !== "GK") return Math.max(45, player.ovr - 25);
+    if (player.group !== "GK" && slotPos === "GK") return Math.max(45, player.ovr - 25);
+    const sameGroup =
+      (player.group === "FWD" && ["ST", "LW", "RW"].includes(slotPos)) ||
+      (player.group === "MID" && ["CM", "CAM", "CDM", "LM", "RM"].includes(slotPos)) ||
+      (player.group === "DEF" && ["CB", "LB", "RB"].includes(slotPos));
+    return sameGroup ? Math.max(50, player.ovr - 3) : Math.max(48, player.ovr - 8);
+  }
+
+  function computeTeamSummary() {
+    const slots = getFormationSlots();
+    const home = TEAM_MAP[state.homeTeamId] || HOME_TEAMS[0];
+    let totalEff = 0;
+    let chemLinks = 0;
+
+    const xiPlayers = state.xiIds.map((id, idx) => {
+      const p = PLAYER_MAP[id] || PLAYERS[idx];
+      const pos = slots[idx] ? slots[idx].pos : p.pos;
+      const eff = effectiveSlotOvr(p, pos);
+      totalEff += eff;
+      if (p.club === home.name || p.nation === home.name) chemLinks++;
+      return { player: p, pos, eff };
+    });
+
+    const chemBonus = Math.min(5, Math.floor(chemLinks / 2));
+    const teamOvr = Math.round(totalEff / 11) + chemBonus;
+    return { xiPlayers, chemBonus, teamOvr, home };
+  }
+
+  function renderHeader() {
+    const { teamOvr, chemBonus, home } = computeTeamSummary();
+    document.getElementById("topManagerName").textContent = state.managerName || "Manager";
+    document.getElementById("topHomeTeam").innerHTML =
+      `${emblemSvg(home.name, home.primary, home.secondary, 13)} <span>${home.name} (${home.type})</span>`;
+    document.getElementById("topTeamOvr").textContent = teamOvr;
+    document.getElementById("topTokens").textContent = state.tokens;
+    document.getElementById("chemText").textContent = `Home Chem: +${chemBonus}`;
+  }
+
+  function renderTeam() {
+    renderHeader();
+    document.getElementById("formationSelect").value = state.formation;
+    document.getElementById("clearSwapBtn").style.display = selectedSlotIndex !== null ? "inline-flex" : "none";
+
+    const rows = FORMATIONS[state.formation] || FORMATIONS["4-3-3"];
+    const pitch = document.getElementById("pitchView");
+    pitch.innerHTML = `<div class="pitch-line"></div>`;
+
+    let flatIdx = 0;
+    rows.forEach(rowPosList => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "pitch-row";
+      rowPosList.forEach(slotPos => {
+        const sIdx = flatIdx++;
+        const p = PLAYER_MAP[state.xiIds[sIdx]];
+        const eff = effectiveSlotOvr(p, slotPos);
+        const isOof = eff < p.ovr;
+        const isSel = selectedSlotIndex === sIdx;
+
+        const slotEl = document.createElement("div");
+        slotEl.className = `slot ${isOof ? "oof" : ""} ${isSel ? "selected" : ""}`;
+        slotEl.innerHTML = `
+          <div class="slot-top">
+            <span class="slot-pos">${slotPos}</span>
+            <span class="slot-ovr">${eff}</span>
+          </div>
+          <div class="slot-badges">
+            ${faceSvg(p, 28)}
+          </div>
+          <div class="slot-name">${p.name}</div>
+          <div class="slot-badges">
+            ${emblemSvg(p.nation, "#334155", "#f8fafc", 11)}
+            ${emblemSvg(p.club, "#991b1b", "#fef08a", 11)}
+          </div>
+        `;
+        slotEl.addEventListener("click", () => handleSlotClick(sIdx));
+        rowEl.appendChild(slotEl);
+      });
+      pitch.appendChild(rowEl);
+    });
+
+    // Bench players (owned but not in XI)
+    const xiSet = new Set(state.xiIds);
+    const q = document.getElementById("benchSearch").value.trim().toLowerCase();
+    const bench = state.ownedIds
+      .filter(id => !xiSet.has(id))
+      .map(id => PLAYER_MAP[id])
+      .filter(Boolean)
+      .filter(p => !q || p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q) || p.club.toLowerCase().includes(q));
+
+    document.getElementById("benchCount").textContent = bench.length;
+    const benchGrid = document.getElementById("benchGrid");
+    benchGrid.innerHTML = "";
+
+    if (!bench.length) {
+      benchGrid.innerHTML = `<div class="muted">No bench players matching filter. Buy more from Market!</div>`;
+      return;
+    }
+
+    bench.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "p-card";
+      const sellVal = Math.max(15, Math.round(getPrice(p) * 0.65));
+      card.innerHTML = `
+        <div class="p-head">
+          ${faceSvg(p, 42)}
+          <div class="p-meta">
+            <div class="p-name">${p.name}</div>
+            <div class="p-sub">
+              <b>${p.pos}</b> • ${p.era === "PAST" ? "Classic" : "2026"}
+              ${emblemSvg(p.nation, "#334155", "#fff", 13)} <span>${p.nation}</span>
+              ${emblemSvg(p.club, "#991b1b", "#fef08a", 13)} <span>${p.club}</span>
+            </div>
+          </div>
+          <div class="ovr-box"><div class="ovr-num">${p.ovr}</div><div class="ovr-lbl">OVR</div></div>
+        </div>
+        <div class="stats-mini">
+          <div><div class="stat-k">PAC</div><div class="stat-v">${p.stats.pac}</div></div>
+          <div><div class="stat-k">SHO</div><div class="stat-v">${p.stats.sho}</div></div>
+          <div><div class="stat-k">PAS</div><div class="stat-v">${p.stats.pas}</div></div>
+          <div><div class="stat-k">DRI</div><div class="stat-v">${p.stats.dri}</div></div>
+          <div><div class="stat-k">DEF</div><div class="stat-v">${p.stats.def}</div></div>
+          <div><div class="stat-k">PHY</div><div class="stat-v">${p.stats.phy}</div></div>
+        </div>
+        <div class="p-foot">
+          <button class="btn primary sm" data-put-xi="${p.id}">Swap to XI</button>
+          <button class="btn sm" data-cmp="${p.id}">Compare</button>
+          <button class="btn sm" data-sell="${p.id}">Sell +${sellVal}🪙</button>
+        </div>
+      `;
+      card.querySelector("[data-put-xi]").addEventListener("click", () => {
+        if (selectedSlotIndex !== null) {
+          swapBenchIntoSlot(p.id, selectedSlotIndex);
+          selectedSlotIndex = null;
+        } else {
+          // Replace lowest effective OVR player in XI
+          const slots = getFormationSlots();
+          let worstIdx = 0;
+          let worstScore = 999;
+          state.xiIds.forEach((id, i) => {
+            const curP = PLAYER_MAP[id];
+            const eff = effectiveSlotOvr(curP, slots[i].pos);
+            if (eff < worstScore) {
+              worstScore = eff;
+              worstIdx = i;
+            }
+          });
+          swapBenchIntoSlot(p.id, worstIdx);
+        }
+      });
+      card.querySelector("[data-cmp]").addEventListener("click", () => addToCompare(p.id));
+      card.querySelector("[data-sell]").addEventListener("click", () => sellBenchPlayer(p.id, sellVal));
+      benchGrid.appendChild(card);
+    });
+  }
+
+  function handleSlotClick(sIdx) {
+    if (selectedSlotIndex === null) {
+      selectedSlotIndex = sIdx;
+      showToast("Selected XI slot — tap another slot or bench player to swap");
+      renderTeam();
+      return;
+    }
+    if (selectedSlotIndex === sIdx) {
+      selectedSlotIndex = null;
+      renderTeam();
+      return;
+    }
+    const temp = state.xiIds[selectedSlotIndex];
+    state.xiIds[selectedSlotIndex] = state.xiIds[sIdx];
+    state.xiIds[sIdx] = temp;
+    selectedSlotIndex = null;
+    saveState();
+    renderTeam();
+    showToast("Players swapped!");
+  }
+
+  function swapBenchIntoSlot(benchId, slotIdx) {
+    state.xiIds[slotIdx] = benchId;
+    saveState();
+    renderTeam();
+    showToast("Updated Starting XI!");
+  }
+
+  function autoBuildSquad() {
+    const slots = getFormationSlots();
+    const ownedPool = state.ownedIds.map(id => PLAYER_MAP[id]).filter(Boolean);
+    const used = new Set();
+    const nextXi = new Array(slots.length).fill(null);
+
+    // First pass: exact position match with highest OVR
+    slots.forEach((slot, idx) => {
+      const candidates = ownedPool
+        .filter(p => !used.has(p.id) && p.pos === slot.pos)
+        .sort((a, b) => b.ovr - a.ovr);
+      if (candidates[0]) {
+        nextXi[idx] = candidates[0].id;
+        used.add(candidates[0].id);
+      }
+    });
+
+    // Second pass: best remaining effective OVR
+    slots.forEach((slot, idx) => {
+      if (nextXi[idx]) return;
+      const candidates = ownedPool
+        .filter(p => !used.has(p.id))
+        .sort((a, b) => effectiveSlotOvr(b, slot.pos) - effectiveSlotOvr(a, slot.pos));
+      if (candidates[0]) {
+        nextXi[idx] = candidates[0].id;
+        used.add(candidates[0].id);
+      }
+    });
+
+    if (nextXi.every(Boolean)) {
+      state.xiIds = nextXi;
+      selectedSlotIndex = null;
+      saveState();
+      renderTeam();
+      showToast("Auto Build completed!");
+    }
+  }
+
+  function sellBenchPlayer(id, val) {
+    if (state.ownedIds.length <= 12) {
+      showToast("Keep at least 12 players in your club!");
+      return;
+    }
+    state.ownedIds = state.ownedIds.filter(x => x !== id);
+    state.tokens += val;
+    saveState();
+    renderTeam();
+    showToast(`Sold for +${val} tokens!`);
+  }
+
+  // Market Rendering
+  function getFilteredMarketPlayers() {
+    const q = document.getElementById("mktSearch").value.trim().toLowerCase();
+    const pos = document.getElementById("mktPos").value;
+    const era = document.getElementById("mktEra").value;
+    const minOvr = Number(document.getElementById("mktMinOvr").value || 0);
+    const sort = document.getElementById("mktSort").value;
+    const savedSet = new Set(state.savedIds);
+
+    let list = PLAYERS.filter(p => {
+      if (savedOnlyFilter && !savedSet.has(p.id)) return false;
+      if (pos !== "ALL" && p.group !== pos) return false;
+      if (era !== "ALL" && p.era !== era) return false;
+      if (p.ovr < minOvr) return false;
+      if (q) {
+        const hay = `${p.name} ${p.pos} ${p.club} ${p.nation}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (sort === "ovr_desc") list.sort((a, b) => b.ovr - a.ovr);
+    else if (sort === "price_asc") list.sort((a, b) => getPrice(a) - getPrice(b));
+    else if (sort === "price_desc") list.sort((a, b) => getPrice(b) - getPrice(a));
+    else if (sort === "name_asc") list.sort((a, b) => a.name.localeCompare(b.name));
+
+    return list;
+  }
+
+  function renderMarket() {
+    renderHeader();
+    document.getElementById("savedCount").textContent = state.savedIds.length;
+    const list = getFilteredMarketPlayers();
+    const totalPages = Math.max(1, Math.ceil(list.length / MARKET_PAGE_SIZE));
+    if (marketPage > totalPages) marketPage = totalPages;
+
+    const start = (marketPage - 1) * MARKET_PAGE_SIZE;
+    const slice = list.slice(start, start + MARKET_PAGE_SIZE);
+    const ownedSet = new Set(state.ownedIds);
+    const savedSet = new Set(state.savedIds);
+
+    document.getElementById("pageInfo").textContent = `Page ${marketPage}/${totalPages} (${list.length})`;
+    const grid = document.getElementById("marketGrid");
+    grid.innerHTML = "";
+
+    if (!slice.length) {
+      grid.innerHTML = `<div class="muted">No players match your filters.</div>`;
+      return;
+    }
+
+    slice.forEach(p => {
+      const price = getPrice(p);
+      const delta = state.priceDelta[p.id] || 0;
+      const isOwned = ownedSet.has(p.id);
+      const isSaved = savedSet.has(p.id);
+
+      const card = document.createElement("div");
+      card.className = "p-card";
+      card.innerHTML = `
+        <div class="p-head">
+          ${faceSvg(p, 44)}
+          <div class="p-meta">
+            <div class="p-name">${p.name}</div>
+            <div class="p-sub">
+              <b>${p.pos}</b> • ${p.era === "PAST" ? "Classic" : "2026"}
+              ${emblemSvg(p.nation, "#334155", "#fff", 13)} <span>${p.nation}</span>
+              ${emblemSvg(p.club, "#991b1b", "#fef08a", 13)} <span>${p.club}</span>
+            </div>
+          </div>
+          <div class="ovr-box"><div class="ovr-num">${p.ovr}</div><div class="ovr-lbl">OVR</div></div>
+        </div>
+        <div class="stats-mini">
+          <div><div class="stat-k">PAC</div><div class="stat-v">${p.stats.pac}</div></div>
+          <div><div class="stat-k">SHO</div><div class="stat-v">${p.stats.sho}</div></div>
+          <div><div class="stat-k">PAS</div><div class="stat-v">${p.stats.pas}</div></div>
+          <div><div class="stat-k">DRI</div><div class="stat-v">${p.stats.dri}</div></div>
+          <div><div class="stat-k">DEF</div><div class="stat-v">${p.stats.def}</div></div>
+          <div><div class="stat-k">PHY</div><div class="stat-v">${p.stats.phy}</div></div>
+        </div>
+        <div class="p-foot">
+          <div class="price-tag">
+            🪙 ${price}
+            ${delta > 0 ? `<span class="var-up">▲+${delta}%</span>` : delta < 0 ? `<span class="var-dn">▼${delta}%</span>` : ""}
+          </div>
+          <div class="row" style="gap:5px;">
+            <button class="btn sm" data-save="${p.id}">${isSaved ? "★" : "☆"}</button>
+            <button class="btn sm" data-cmp="${p.id}">Compare</button>
+            ${
+              isOwned
+                ? `<span class="muted" style="font-weight:800;color:#4ade80;">In Club</span>`
+                : `<button class="btn primary sm" data-buy="${p.id}">Buy</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      card.querySelector("[data-save]").addEventListener("click", () => {
+        if (savedSet.has(p.id)) {
+          state.savedIds = state.savedIds.filter(x => x !== p.id);
+          showToast("Removed bookmark");
+        } else {
+          state.savedIds.push(p.id);
+          showToast("Bookmarked player!");
+        }
+        saveState();
+        renderMarket();
+      });
+
+      card.querySelector("[data-cmp]").addEventListener("click", () => addToCompare(p.id));
+
+      const buyBtn = card.querySelector("[data-buy]");
+      if (buyBtn) {
+        buyBtn.addEventListener("click", () => {
+          if (state.tokens < price) {
+            showToast("Not enough Market Tokens! Earn more in Club & Coins.");
+            return;
+          }
+          state.tokens -= price;
+          state.ownedIds.push(p.id);
+          saveState();
+          renderMarket();
+          showToast(`Signed ${p.name}!`);
+        });
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  // 3-Player Comparison with Green Highlight on Highest Value
+  function addToCompare(id) {
+    if (state.compareIds.includes(id)) {
+      switchTab("compare");
+      return;
+    }
+    if (state.compareIds.length >= 3) {
+      state.compareIds.shift();
+    }
+    state.compareIds.push(id);
+    saveState();
+    renderCompare();
+    showToast("Added to 3-Player Compare!");
+  }
+
+  function renderCompare() {
+    const cols = state.compareIds.map(id => PLAYER_MAP[id]).filter(Boolean);
+    const grid = document.getElementById("compareGrid");
+    grid.innerHTML = "";
+
+    if (!cols.length) {
+      grid.innerHTML = `<div class="muted">No players selected for comparison.</div>`;
+      return;
+    }
+
+    const maxOf = (fn) => Math.max(...cols.map(fn));
+    const maxOvr = maxOf(p => p.ovr);
+    const maxPrice = maxOf(p => getPrice(p));
+    const keys = ["pac", "sho", "pas", "dri", "def", "phy"];
+    const maxStats = Object.fromEntries(keys.map(k => [k, maxOf(p => p.stats[k])]));
+
+    cols.forEach(p => {
+      const price = getPrice(p);
+      const col = document.createElement("div");
+      col.className = "cmp-col";
+      col.innerHTML = `
+        <div class="p-head" style="margin-bottom:8px;">
+          ${faceSvg(p, 46)}
+          <div class="p-meta">
+            <div class="p-name">${p.name}</div>
+            <div class="p-sub">
+              <b>${p.pos}</b> • ${emblemSvg(p.club, "#991b1b", "#fef08a", 13)} ${p.club}
+            </div>
+          </div>
+          <button class="btn sm" data-rem="${p.id}">✕</button>
+        </div>
+        <div class="cmp-row ${p.ovr === maxOvr ? "best" : ""}"><span>OVR</span><span>${p.ovr}</span></div>
+        <div class="cmp-row ${price === maxPrice ? "best" : ""}"><span>Value</span><span>🪙 ${price}</span></div>
+        ${keys.map(k => `
+          <div class="cmp-row ${p.stats[k] === maxStats[k] ? "best" : ""}">
+            <span>${k.toUpperCase()}</span><span>${p.stats[k]}</span>
+          </div>
+        `).join("")}
+      `;
+      col.querySelector("[data-rem]").addEventListener("click", () => {
+        state.compareIds = state.compareIds.filter(x => x !== p.id);
+        saveState();
+        renderCompare();
+      });
+      grid.appendChild(col);
+    });
+  }
+
+  // Tokens & Profile
+  function renderProfile() {
+    renderHeader();
+    document.getElementById("accNameInput").value = state.managerName || "";
+    document.getElementById("matchLog").innerHTML = state.matchLog.slice(-12).reverse().map(l => `<div>• ${l}</div>`).join("");
+
+    const home = TEAM_MAP[state.homeTeamId] || HOME_TEAMS[0];
+    document.getElementById("homeTeamSelectedCard").innerHTML = `
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          ${emblemSvg(home.name, home.primary, home.secondary, 26)}
+          <div>
+            <div style="font-weight:800;font-size:13px;">${home.name}</div>
+            <div class="muted">Selected ${home.type}</div>
+          </div>
+        </div>
+        <span class="pill">Active Home</span>
+      </div>
+    `;
+
+    const q = document.getElementById("homeSearchInput").value.trim().toLowerCase();
+    const list = HOME_TEAMS.filter(t => !q || t.name.toLowerCase().includes(q) || t.type.toLowerCase().includes(q));
+    const container = document.getElementById("homeTeamList");
+    container.innerHTML = "";
+
+    list.forEach(t => {
+      const item = document.createElement("div");
+      item.className = "btn";
+      item.style.justifyContent = "flex-start";
+      item.innerHTML = `${emblemSvg(t.name, t.primary, t.secondary, 18)} <span>${t.name}</span> <span class="muted">(${t.type})</span>`;
+      item.addEventListener("click", () => {
+        state.homeTeamId = t.id;
+        saveState();
+        renderProfile();
+        renderTeam();
+        showToast(`Home Team set to ${t.name}`);
+      });
+      container.appendChild(item);
+    });
+  }
+
+  // Tab Navigation
+  function switchTab(tabName) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    if (tabName === "team") renderTeam();
+    if (tabName === "market") renderMarket();
+    if (tabName === "compare") renderCompare();
+    if (tabName === "profile") renderProfile();
+  }
+
+  // Event Bindings
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("formationSelect").addEventListener("change", (e) => {
+    state.formation = e.target.value;
+    selectedSlotIndex = null;
+    saveState();
+    renderTeam();
+  });
+
+  document.getElementById("autoBuildBtn").addEventListener("click", autoBuildSquad);
+  document.getElementById("clearSwapBtn").addEventListener("click", () => {
+    selectedSlotIndex = null;
+    renderTeam();
+  });
+  document.getElementById("benchSearch").addEventListener("input", renderTeam);
+
+  ["mktSearch", "mktPos", "mktEra", "mktMinOvr", "mktSort"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      marketPage = 1;
+      renderMarket();
+    });
+  });
+
+  document.getElementById("toggleSavedOnlyBtn").addEventListener("click", (e) => {
+    savedOnlyFilter = !savedOnlyFilter;
+    e.currentTarget.classList.toggle("primary", savedOnlyFilter);
+    marketPage = 1;
+    renderMarket();
+  });
+
+  document.getElementById("prevPageBtn").addEventListener("click", () => {
+    if (marketPage > 1) {
+      marketPage--;
+      renderMarket();
+    }
+  });
+
+  document.getElementById("nextPageBtn").addEventListener("click", () => {
+    marketPage++;
+    renderMarket();
+  });
+
+  document.getElementById("refreshMarketBtn").addEventListener("click", shiftMarketPrices);
+
+  document.getElementById("clearCompareBtn").addEventListener("click", () => {
+    state.compareIds = [];
+    saveState();
+    renderCompare();
+  });
+
+  document.getElementById("cmpQuickAddBtn").addEventListener("click", () => {
+    const q = document.getElementById("cmpQuickSearch").value.trim().toLowerCase();
+    if (!q) return;
+    const found = PLAYERS.find(p => p.name.toLowerCase().includes(q));
+    if (!found) {
+      showToast("Player not found");
+      return;
+    }
+    addToCompare(found.id);
+    document.getElementById("cmpQuickSearch").value = "";
+  });
+
+  document.getElementById("simMatchBtn").addEventListener("click", () => {
+    const { teamOvr } = computeTeamSummary();
+    const oppOvr = Math.min(94, Math.max(64, teamOvr + Math.round((Math.random() - 0.45) * 10)));
+    const myGoals = Math.max(0, Math.round((teamOvr - oppOvr) / 8 + Math.random() * 3.2));
+    const oppGoals = Math.max(0, Math.round((oppOvr - teamOvr) / 8 + Math.random() * 2.8));
+    let reward = 50;
+    let outcome = "Draw";
+    if (myGoals > oppGoals) {
+      reward = 115;
+      outcome = "Win";
+    } else if (myGoals < oppGoals) {
+      reward = 45;
+      outcome = "Loss";
+    }
+    state.tokens += reward;
+    state.matchLog.push(`${outcome} (${myGoals}-${oppGoals}) vs ${oppOvr} OVR XI → +${reward} 🪙`);
+    saveState();
+    renderProfile();
+    showToast(`${outcome}! Earned +${reward} tokens`);
+  });
+
+  document.getElementById("dailyClaimBtn").addEventListener("click", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.lastDailyDay === today) {
+      showToast("Daily bonus already claimed today!");
+      return;
+    }
+    state.lastDailyDay = today;
+    state.tokens += 120;
+    state.matchLog.push(`Daily Token Bonus claimed → +120 🪙`);
+    saveState();
+    renderProfile();
+    showToast("Claimed +120 Daily Tokens!");
+  });
+
+  document.getElementById("saveAccBtn").addEventListener("click", () => {
+    const val = document.getElementById("accNameInput").value.trim();
+    state.managerName = val || "Manager";
+    saveState();
+    renderHeader();
+    showToast("Account name saved!");
+  });
+
+  document.getElementById("homeSearchInput").addEventListener("input", renderProfile);
+
+  // Initial Render
+  renderTeam();
+  renderMarket();
+  renderCompare();
+  renderProfile();
+})();
+</script>
+</body>
+</html>
